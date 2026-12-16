@@ -138,60 +138,11 @@ func TestReplaceLink(t *testing.T) {
 			expected: "First: https://fixupx.com/user1/status/123 Second: https://fixupx.com/user2/status/456",
 		},
 		{
-			name: "Instagram post link",
+			name: "Instagram links should not be converted",
 			msg: &tbot.Message{
-				Text: "https://www.instagram.com/p/ABC123xyz/",
+				Text: "https://www.instagram.com/p/ABC123xyz/ https://instagram.com/reel/ABC123/",
 			},
-			expected: "https://zzinstagram.com/p/ABC123xyz/",
-		},
-		{
-			name: "Instagram reel link with query parameters",
-			msg: &tbot.Message{
-				Text: "Check this https://instagram.com/reel/ABC123/?igsh=example",
-			},
-			expected: "Check this https://zzinstagram.com/reel/ABC123/?igsh=example",
-		},
-		{
-			name: "Instagram reels link",
-			msg: &tbot.Message{
-				Text: "https://www.instagram.com/reels/DczNHL2JgNl/",
-			},
-			expected: "https://zzinstagram.com/reels/DczNHL2JgNl/",
-		},
-		{
-			name: "Instagram link followed by punctuation",
-			msg: &tbot.Message{
-				Text: "See https://instagram.com/p/ABC123.",
-			},
-			expected: "See https://zzinstagram.com/p/ABC123.",
-		},
-		{
-			name: "Instagram post link over HTTP",
-			msg: &tbot.Message{
-				Text: "http://instagram.com/p/ABC123",
-			},
-			expected: "https://zzinstagram.com/p/ABC123",
-		},
-		{
-			name: "Instagram TV link should not be converted",
-			msg: &tbot.Message{
-				Text: "https://instagram.com/tv/ABC123",
-			},
-			expected: "https://instagram.com/tv/ABC123",
-		},
-		{
-			name: "Instagram profile should not be converted",
-			msg: &tbot.Message{
-				Text: "https://instagram.com/example",
-			},
-			expected: "https://instagram.com/example",
-		},
-		{
-			name: "Mixed Twitter and Instagram links",
-			msg: &tbot.Message{
-				Text: "https://x.com/user/status/123 https://instagram.com/p/ABC123/",
-			},
-			expected: "https://fixupx.com/user/status/123 https://zzinstagram.com/p/ABC123/",
+			expected: "https://www.instagram.com/p/ABC123xyz/ https://instagram.com/reel/ABC123/",
 		},
 		{
 			name: "Reddit post link",
@@ -250,11 +201,11 @@ func TestReplaceLink(t *testing.T) {
 			expected: "https://i.redd.it/abc123.jpg https://v.redd.it/abc123",
 		},
 		{
-			name: "Mixed Twitter, Instagram and Reddit links",
+			name: "Mixed Twitter and Reddit links",
 			msg: &tbot.Message{
-				Text: "https://x.com/user/status/123 https://instagram.com/p/ABC123/ https://redd.it/18ujt6g",
+				Text: "https://x.com/user/status/123 https://redd.it/18ujt6g",
 			},
-			expected: "https://fixupx.com/user/status/123 https://zzinstagram.com/p/ABC123/ https://vxreddit.com/18ujt6g",
+			expected: "https://fixupx.com/user/status/123 https://vxreddit.com/18ujt6g",
 		},
 	}
 
@@ -275,11 +226,8 @@ func TestSupportedLinkPattern(t *testing.T) {
 		supported bool
 	}{
 		{url: "https://x.com/user/status/123", supported: true},
-		{url: "https://instagram.com/p/ABC123", supported: true},
-		{url: "https://instagram.com/reel/ABC123", supported: true},
-		{url: "https://www.instagram.com/reels/DczNHL2JgNl/", supported: true},
-		{url: "https://instagram.com/example", supported: false},
-		{url: "https://instagram.com/tv/ABC123", supported: false},
+		{url: "https://instagram.com/p/ABC123", supported: false},
+		{url: "https://instagram.com/reel/ABC123", supported: false},
 		{url: "https://www.reddit.com/r/golang/comments/18ujt6g/new_at_go_start_here/", supported: true},
 		{url: "https://www.reddit.com/r/golang/s/AbCdEf1234", supported: true},
 		{url: "https://redd.it/18ujt6g", supported: true},
