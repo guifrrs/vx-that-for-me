@@ -11,7 +11,7 @@ A Telegram bot that automatically converts Twitter/X and Reddit links for better
 
 ## Prerequisites
 
-- Go 1.21.8 or later
+- Go 1.27 or later
 - A Telegram bot token (get one from [@BotFather](https://t.me/botfather))
 
 ## Installation
@@ -46,6 +46,14 @@ Build and run with Docker:
 docker build -t vx-that-for-me .
 docker run -e TELEGRAM_TOKEN=your_token_here vx-that-for-me
 ```
+
+## Deploy
+
+Merging to `main` deploys. CI (`.github/workflows/ci.yml`) checks formatting, runs `go vet` and the tests on every PR. After a merge it publishes `ghcr.io/guifrrs/vx-that-for-me` tagged `latest` and the commit SHA.
+
+On the server the bot runs as a user Quadlet with `AutoUpdate=registry`. The unit, `vx-that-for-me.container`, lives in the dotfiles. `podman-auto-update.timer` checks for a new image every 15 minutes and restarts the container. The token goes in `~/.config/vx-that-for-me/env`. Logs: `journalctl --user -u vx-that-for-me`.
+
+Only one instance may run per token. If two run at once, Telegram answers the second one's long polling with 409 Conflict.
 
 ## Usage
 

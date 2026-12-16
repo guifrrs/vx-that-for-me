@@ -1,21 +1,10 @@
-FROM golang:1.23-alpine AS builder
-
-WORKDIR /app
+FROM golang:1.27-alpine AS builder
+WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
-
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -o main .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/vx-that-for-me .
 
-FROM alpine:3.20
-RUN apk add --no-cache procps curl
-RUN adduser -D -u 1000 appuser
-WORKDIR /app
-COPY --from=builder /app/main .
-RUN chown -R appuser:appuser /app
-USER appuser
-
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD pgrep -x main || exit 1
-
-CMD ["./main"]
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=builder /out/vx-that-for-me /vx-that-for-me
+ENTRYPOINT ["/vx-that-for-me"]

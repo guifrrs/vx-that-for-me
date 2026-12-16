@@ -1,6 +1,6 @@
 module github.com/guifrrs/vx-that-for-me
 
-go 1.21.8
+go 1.27
 
 require (
 	github.com/joho/godotenv v1.5.1
